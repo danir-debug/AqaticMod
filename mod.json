@@ -1,0 +1,42 @@
+{
+	"geode": "5.11.2",
+	"gd": {
+		"win": "2.2081",
+		"mac": "2.2081",
+		"android": "2.2081",
+		"ios": "2.2081"
+	},
+	"version": "v1.0.0",
+	"id": "langit.aqatic",
+	"name": "Aqatic",
+	"developer": "LANGIT",
+	"description": "Мод-хаб Aqatic от LANGIT с плавающей иконкой, Noclip, Speedhack и Show Hitbox on Death",
+	"settings": {
+		"show-floating-btn": {
+			"name": "Плавающая иконка",
+			"description": "Показывать перетаскиваемую кнопку Aqatic поверх экрана",
+			"type": "bool",
+			"default": true
+		},
+		"noclip": {
+			"name": "Noclip",
+			"description": "Отключает смерть от препятствий",
+			"type": "bool",
+			"default": false
+		},
+		"speedhack": {
+			"name": "Speedhack",
+			"description": "Множитель скорости игры (1.0 = стандарт)",
+			"type": "float",
+			"default": 1.0,
+			"min": 0.1,
+			"max": 5.0
+		},
+		"show-hitbox-on-death": {
+			"name": "Show Hitbox on Death",
+			"description": "Показывает хитбоксы при смерти игрока",
+			"type": "bool",
+			"default": false
+		}
+	}
+}
