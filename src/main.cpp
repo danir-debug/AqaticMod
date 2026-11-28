@@ -26,7 +26,7 @@ private:
         CCSize winSize = CCDirector::get()->getWinSize();
         CCSize boxSize = {270.f, 215.f};
 
-        if (!FLAlertLayer::init(nullptr, "Aqatic // LANGIT", "OK", nullptr, boxSize.width, false, boxSize.height, 0.f)) {
+        if (!FLAlertLayer::init(nullptr, "Aqatic // LANGIT", "", "OK", nullptr, boxSize.width, false, boxSize.height, 0.f)) {
             return false;
         }
 
