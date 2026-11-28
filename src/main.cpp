@@ -26,142 +26,165 @@ private:
 
     bool init() override {
         auto winSize = CCDirector::get()->getWinSize();
-        if (!CCLayerColor::initWithColor({0, 0, 0, 145}, winSize.width, winSize.height)) {
+        if (!CCLayerColor::initWithColor({0, 0, 0, 150}, winSize.width, winSize.height)) {
             return false;
         }
 
         this->setZOrder(20000);
 
-        CCSize panelSize = {284.f, 216.f};
-        auto panel = CCLayerColor::create({16, 26, 54, 245}, panelSize.width, panelSize.height);
+        float panelW = 296.f;
+        float panelH = 222.f;
+        CCPoint center = {winSize.width * 0.5f, winSize.height * 0.5f};
+        float leftEdge = center.x - panelW * 0.5f;
+        float rightEdge = center.x + panelW * 0.5f;
+        float topEdge = center.y + panelH * 0.5f;
+        float bottomEdge = center.y - panelH * 0.5f;
+
+        // Панель окна по центру экрана
+        auto panel = CCLayerColor::create({16, 26, 54, 248}, panelW, panelH);
         if (!panel) {
             return false;
         }
-        panel->ignoreAnchorPointForPosition(false);
-        panel->setAnchorPoint({0.5f, 0.5f});
-        panel->setPosition({winSize.width * 0.5f, winSize.height * 0.5f});
+        panel->setPosition({leftEdge, bottomEdge});
         this->addChild(panel);
 
-        auto mod = Mod::get();
-
+        // Заголовок
         auto title = CCLabelBMFont::create("Aqatic // LANGIT", "bigFont.fnt");
         if (title) {
-            title->setScale(0.55f);
+            title->setScale(0.52f);
             title->setColor({115, 220, 255});
-            title->setPosition({panelSize.width * 0.5f, panelSize.height - 24.f});
-            panel->addChild(title);
+            title->setPosition({center.x, topEdge - 22.f});
+            this->addChild(title);
         }
 
+        // Общее меню поверх панели
         auto menu = CCMenu::create();
         menu->setPosition({0.f, 0.f});
-        menu->ignoreAnchorPointForPosition(false);
-        menu->setContentSize(panelSize);
-        panel->addChild(menu);
+        this->addChild(menu, 10);
 
-        float leftX = 20.f;
-        float rightX = panelSize.width - 34.f;
+        auto mod = Mod::get();
+        float labelX = leftEdge + 20.f;
+        float toggleX = rightEdge - 32.f;
 
         // 1. Noclip
+        float row1Y = topEdge - 62.f;
         auto noclipLabel = CCLabelBMFont::create("Noclip", "bigFont.fnt");
         if (noclipLabel) {
-            noclipLabel->setScale(0.52f);
+            noclipLabel->setScale(0.5f);
             noclipLabel->setAnchorPoint({0.f, 0.5f});
-            noclipLabel->setPosition({leftX, 152.f});
-            panel->addChild(noclipLabel);
+            noclipLabel->setPosition({labelX, row1Y});
+            this->addChild(noclipLabel, 5);
         }
 
-        m_noclipToggle = CCMenuItemExt::createTogglerWithStandardSprites(0.78f, [](CCMenuItemToggler* sender) {
+        m_noclipToggle = CCMenuItemExt::createTogglerWithStandardSprites(0.75f, [](CCMenuItemToggler* sender) {
             bool nextState = !sender->isToggled();
             Mod::get()->setSettingValue<bool>("noclip", nextState);
         });
         if (m_noclipToggle) {
             m_noclipToggle->toggle(mod->getSettingValue<bool>("noclip"));
-            m_noclipToggle->setPosition({rightX, 152.f});
+            m_noclipToggle->setPosition({toggleX, row1Y});
             menu->addChild(m_noclipToggle);
         }
 
-        // 2. Show Hitbox on Death
+        // 2. Hitbox on Death
+        float row2Y = topEdge - 98.f;
         auto hitboxLabel = CCLabelBMFont::create("Hitbox on Death", "bigFont.fnt");
         if (hitboxLabel) {
-            hitboxLabel->setScale(0.52f);
+            hitboxLabel->setScale(0.5f);
             hitboxLabel->setAnchorPoint({0.f, 0.5f});
-            hitboxLabel->setPosition({leftX, 114.f});
-            panel->addChild(hitboxLabel);
+            hitboxLabel->setPosition({labelX, row2Y});
+            this->addChild(hitboxLabel, 5);
         }
 
-        m_hitboxToggle = CCMenuItemExt::createTogglerWithStandardSprites(0.78f, [](CCMenuItemToggler* sender) {
+        m_hitboxToggle = CCMenuItemExt::createTogglerWithStandardSprites(0.75f, [](CCMenuItemToggler* sender) {
             bool nextState = !sender->isToggled();
             Mod::get()->setSettingValue<bool>("show-hitbox-on-death", nextState);
         });
         if (m_hitboxToggle) {
             m_hitboxToggle->toggle(mod->getSettingValue<bool>("show-hitbox-on-death"));
-            m_hitboxToggle->setPosition({rightX, 114.f});
+            m_hitboxToggle->setPosition({toggleX, row2Y});
             menu->addChild(m_hitboxToggle);
         }
 
         // 3. Speedhack
+        float row3Y = topEdge - 134.f;
         float currentSpeed = mod->getSettingValue<float>("speedhack");
         m_speedLabel = CCLabelBMFont::create(fmt::format("Speed: {:.2f}x", currentSpeed).c_str(), "bigFont.fnt");
         if (m_speedLabel) {
-            m_speedLabel->setScale(0.5f);
+            m_speedLabel->setScale(0.48f);
             m_speedLabel->setAnchorPoint({0.f, 0.5f});
-            m_speedLabel->setPosition({leftX, 76.f});
-            panel->addChild(m_speedLabel);
+            m_speedLabel->setPosition({labelX, row3Y});
+            this->addChild(m_speedLabel, 5);
         }
 
         auto minusBtn = CCMenuItemExt::createSpriteExtra(
-            ButtonSprite::create("-", 22, true, "bigFont.fnt", "GJ_button_04.png", 24.f, 0.65f),
+            ButtonSprite::create("-", 20, true, "bigFont.fnt", "GJ_button_04.png", 22.f, 0.6f),
             [this](CCMenuItemSpriteExtra*) {
                 this->setSpeed(Mod::get()->getSettingValue<float>("speedhack") - 0.1f);
             }
         );
         if (minusBtn) {
-            minusBtn->setPosition({panelSize.width - 102.f, 76.f});
+            minusBtn->setPosition({rightEdge - 96.f, row3Y});
             menu->addChild(minusBtn);
         }
 
         auto resetBtn = CCMenuItemExt::createSpriteExtra(
-            ButtonSprite::create("1.0x", 38, true, "bigFont.fnt", "GJ_button_01.png", 24.f, 0.6f),
+            ButtonSprite::create("1.0x", 36, true, "bigFont.fnt", "GJ_button_01.png", 22.f, 0.55f),
             [this](CCMenuItemSpriteExtra*) {
                 this->setSpeed(1.0f);
             }
         );
         if (resetBtn) {
-            resetBtn->setPosition({panelSize.width - 68.f, 76.f});
+            resetBtn->setPosition({rightEdge - 64.f, row3Y});
             menu->addChild(resetBtn);
         }
 
         auto plusBtn = CCMenuItemExt::createSpriteExtra(
-            ButtonSprite::create("+", 22, true, "bigFont.fnt", "GJ_button_04.png", 24.f, 0.65f),
+            ButtonSprite::create("+", 20, true, "bigFont.fnt", "GJ_button_04.png", 22.f, 0.6f),
             [this](CCMenuItemSpriteExtra*) {
                 this->setSpeed(Mod::get()->getSettingValue<float>("speedhack") + 0.1f);
             }
         );
         if (plusBtn) {
-            plusBtn->setPosition({panelSize.width - 34.f, 76.f});
+            plusBtn->setPosition({rightEdge - 32.f, row3Y});
             menu->addChild(plusBtn);
         }
 
+        // Нижняя строка кнопок: Close и All Settings
+        float bottomBtnY = bottomEdge + 30.f;
+
+        auto closeBtn = CCMenuItemExt::createSpriteExtra(
+            ButtonSprite::create("Close", 74, true, "bigFont.fnt", "GJ_button_04.png", 24.f, 0.58f),
+            [this](CCMenuItemSpriteExtra*) {
+                this->closePopup();
+            }
+        );
+        if (closeBtn) {
+            closeBtn->setPosition({center.x - 56.f, bottomBtnY});
+            menu->addChild(closeBtn);
+        }
+
         auto settingsBtn = CCMenuItemExt::createSpriteExtra(
-            ButtonSprite::create("All Settings", 112, true, "goldFont.fnt", "GJ_button_01.png", 26.f, 0.65f),
+            ButtonSprite::create("All Settings", 104, true, "goldFont.fnt", "GJ_button_01.png", 24.f, 0.58f),
             [this](CCMenuItemSpriteExtra*) {
                 this->closePopup();
                 openSettingsPopup(Mod::get());
             }
         );
         if (settingsBtn) {
-            settingsBtn->setPosition({panelSize.width * 0.5f, 30.f});
+            settingsBtn->setPosition({center.x + 56.f, bottomBtnY});
             menu->addChild(settingsBtn);
         }
 
+        // Крестик закрытия (X) в правом верхнем углу панели
         auto closeSpr = CCSprite::createWithSpriteFrameName("GJ_closeBtn_001.png");
         if (closeSpr) {
-            closeSpr->setScale(0.65f);
-            auto closeBtn = CCMenuItemExt::createSpriteExtra(closeSpr, [this](CCMenuItemSpriteExtra*) {
+            closeSpr->setScale(0.6f);
+            auto topCloseBtn = CCMenuItemExt::createSpriteExtra(closeSpr, [this](CCMenuItemSpriteExtra*) {
                 this->closePopup();
             });
-            closeBtn->setPosition({panelSize.width - 12.f, panelSize.height - 12.f});
-            menu->addChild(closeBtn);
+            topCloseBtn->setPosition({rightEdge - 14.f, topEdge - 14.f});
+            menu->addChild(topCloseBtn);
         }
 
         return true;
