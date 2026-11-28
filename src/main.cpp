@@ -49,41 +49,51 @@ private:
 
         // 1. Noclip
         auto noclipLabel = CCLabelBMFont::create("Noclip", "bigFont.fnt");
-        noclipLabel->setScale(0.55f);
-        noclipLabel->setAnchorPoint({0.f, 0.5f});
-        noclipLabel->setPosition({leftX, topY - 64.f});
-        container->addChild(noclipLabel);
+        if (noclipLabel) {
+            noclipLabel->setScale(0.55f);
+            noclipLabel->setAnchorPoint({0.f, 0.5f});
+            noclipLabel->setPosition({leftX, topY - 64.f});
+            container->addChild(noclipLabel);
+        }
 
         m_noclipToggle = CCMenuItemExt::createTogglerWithStandardSprites(0.8f, [](CCMenuItemToggler* sender) {
             bool nextState = !sender->isToggled();
             Mod::get()->setSettingValue<bool>("noclip", nextState);
         });
-        m_noclipToggle->toggle(mod->getSettingValue<bool>("noclip"));
-        m_noclipToggle->setPosition({rightX, topY - 64.f});
-        menu->addChild(m_noclipToggle);
+        if (m_noclipToggle) {
+            m_noclipToggle->toggle(mod->getSettingValue<bool>("noclip"));
+            m_noclipToggle->setPosition({rightX, topY - 64.f});
+            menu->addChild(m_noclipToggle);
+        }
 
         // 2. Show Hitbox on Death
         auto hitboxLabel = CCLabelBMFont::create("Hitbox on Death", "bigFont.fnt");
-        hitboxLabel->setScale(0.55f);
-        hitboxLabel->setAnchorPoint({0.f, 0.5f});
-        hitboxLabel->setPosition({leftX, topY - 104.f});
-        container->addChild(hitboxLabel);
+        if (hitboxLabel) {
+            hitboxLabel->setScale(0.55f);
+            hitboxLabel->setAnchorPoint({0.f, 0.5f});
+            hitboxLabel->setPosition({leftX, topY - 104.f});
+            container->addChild(hitboxLabel);
+        }
 
         m_hitboxToggle = CCMenuItemExt::createTogglerWithStandardSprites(0.8f, [](CCMenuItemToggler* sender) {
             bool nextState = !sender->isToggled();
             Mod::get()->setSettingValue<bool>("show-hitbox-on-death", nextState);
         });
-        m_hitboxToggle->toggle(mod->getSettingValue<bool>("show-hitbox-on-death"));
-        m_hitboxToggle->setPosition({rightX, topY - 104.f});
-        menu->addChild(m_hitboxToggle);
+        if (m_hitboxToggle) {
+            m_hitboxToggle->toggle(mod->getSettingValue<bool>("show-hitbox-on-death"));
+            m_hitboxToggle->setPosition({rightX, topY - 104.f});
+            menu->addChild(m_hitboxToggle);
+        }
 
         // 3. Speedhack
         float currentSpeed = mod->getSettingValue<float>("speedhack");
         m_speedLabel = CCLabelBMFont::create(fmt::format("Speed: {:.2f}x", currentSpeed).c_str(), "bigFont.fnt");
-        m_speedLabel->setScale(0.55f);
-        m_speedLabel->setAnchorPoint({0.f, 0.5f});
-        m_speedLabel->setPosition({leftX, topY - 146.f});
-        container->addChild(m_speedLabel);
+        if (m_speedLabel) {
+            m_speedLabel->setScale(0.55f);
+            m_speedLabel->setAnchorPoint({0.f, 0.5f});
+            m_speedLabel->setPosition({leftX, topY - 146.f});
+            container->addChild(m_speedLabel);
+        }
 
         auto minusBtn = CCMenuItemExt::createSpriteExtra(
             ButtonSprite::create("-", 24, true, "bigFont.fnt", "GJ_button_04.png", 26.f, 0.7f),
@@ -91,8 +101,10 @@ private:
                 this->setSpeed(Mod::get()->getSettingValue<float>("speedhack") - 0.1f);
             }
         );
-        minusBtn->setPosition({rightX - 70.f, topY - 146.f});
-        menu->addChild(minusBtn);
+        if (minusBtn) {
+            minusBtn->setPosition({rightX - 70.f, topY - 146.f});
+            menu->addChild(minusBtn);
+        }
 
         auto resetBtn = CCMenuItemExt::createSpriteExtra(
             ButtonSprite::create("1.0x", 42, true, "bigFont.fnt", "GJ_button_01.png", 26.f, 0.65f),
@@ -100,8 +112,10 @@ private:
                 this->setSpeed(1.0f);
             }
         );
-        resetBtn->setPosition({rightX - 35.f, topY - 146.f});
-        menu->addChild(resetBtn);
+        if (resetBtn) {
+            resetBtn->setPosition({rightX - 35.f, topY - 146.f});
+            menu->addChild(resetBtn);
+        }
 
         auto plusBtn = CCMenuItemExt::createSpriteExtra(
             ButtonSprite::create("+", 24, true, "bigFont.fnt", "GJ_button_04.png", 26.f, 0.7f),
@@ -109,26 +123,30 @@ private:
                 this->setSpeed(Mod::get()->getSettingValue<float>("speedhack") + 0.1f);
             }
         );
-        plusBtn->setPosition({rightX, topY - 146.f});
-        menu->addChild(plusBtn);
+        if (plusBtn) {
+            plusBtn->setPosition({rightX, topY - 146.f});
+            menu->addChild(plusBtn);
+        }
 
         // Кнопка полных настроек Geode
         auto settingsBtn = CCMenuItemExt::createSpriteExtra(
             ButtonSprite::create("All Settings", 110, true, "goldFont.fnt", "GJ_button_01.png", 28.f, 0.7f),
             [this](CCMenuItemSpriteExtra*) {
-                this->keyBackClicked();
+                this->removeFromParentAndCleanup(true);
                 openSettingsPopup(Mod::get());
             }
         );
-        settingsBtn->setPosition({center.x, center.y - boxSize.height * 0.5f + 34.f});
-        menu->addChild(settingsBtn);
+        if (settingsBtn) {
+            settingsBtn->setPosition({center.x, center.y - boxSize.height * 0.5f + 34.f});
+            menu->addChild(settingsBtn);
+        }
 
         // Кнопка закрытия меню
         auto closeSpr = CCSprite::createWithSpriteFrameName("GJ_closeBtn_001.png");
         if (closeSpr) {
             closeSpr->setScale(0.72f);
             auto closeBtn = CCMenuItemExt::createSpriteExtra(closeSpr, [this](CCMenuItemSpriteExtra*) {
-                this->keyBackClicked();
+                this->removeFromParentAndCleanup(true);
             });
             closeBtn->setPosition({center.x - boxSize.width * 0.5f + 10.f, topY - 10.f});
             menu->addChild(closeBtn);
@@ -160,11 +178,12 @@ public:
 
 class FloatingButton : public CCLayer {
 private:
-    CCNode* m_badge = nullptr;
+    CCLayerColor* m_badge = nullptr;
     CCPoint m_touchStartPos = {0.f, 0.f};
     CCPoint m_nodeStartPos = {0.f, 0.f};
     bool m_dragging = false;
-    inline static FloatingButton* s_instance = nullptr;
+    bool m_registered = false;
+    inline static Ref<FloatingButton> s_instance = nullptr;
 
     bool init() override {
         if (!CCLayer::init()) {
@@ -173,44 +192,47 @@ private:
 
         auto winSize = CCDirector::get()->getWinSize();
         this->setContentSize(winSize);
-        this->setTouchEnabled(true);
-        this->setZOrder(9999);
+        this->setAnchorPoint({0.f, 0.f});
+        this->setPosition({0.f, 0.f});
+        this->setZOrder(10000);
 
-        // Плавающая кнопка-бейдж с надписью "Aqatic"
-        auto bg = CCScale9Sprite::create("GJ_square07.png");
-        if (!bg) {
-            bg = CCScale9Sprite::create("square02_small.png");
+        CCSize badgeSize = {92.f, 30.f};
+        auto badge = CCLayerColor::create({18, 36, 72, 225}, badgeSize.width, badgeSize.height);
+        if (badge) {
+            badge->ignoreAnchorPointForPosition(false);
+            badge->setAnchorPoint({0.5f, 0.5f});
+            badge->setPosition({72.f, winSize.height - 54.f});
+
+            auto label = CCLabelBMFont::create("Aqatic", "bigFont.fnt");
+            if (label) {
+                label->setScale(0.46f);
+                label->setColor({115, 220, 255});
+                label->setPosition({badgeSize.width * 0.5f, badgeSize.height * 0.5f});
+                badge->addChild(label);
+            }
+
+            this->addChild(badge);
+            m_badge = badge;
         }
-        CCSize badgeSize = {88.f, 30.f};
-        if (bg) {
-            bg->setContentSize(badgeSize);
-            bg->setColor({24, 34, 64});
-            bg->setOpacity(225);
-        }
-
-        auto container = CCNode::create();
-        container->setContentSize(badgeSize);
-        container->setAnchorPoint({0.5f, 0.5f});
-        container->setPosition({64.f, winSize.height - 62.f});
-
-        if (bg) {
-            bg->setPosition(badgeSize * 0.5f);
-            container->addChild(bg);
-        }
-
-        auto label = CCLabelBMFont::create("Aqatic", "bigFont.fnt");
-        if (label) {
-            label->setScale(0.46f);
-            label->setColor({110, 215, 255});
-            label->setPosition(badgeSize * 0.5f);
-            container->addChild(label);
-        }
-
-        this->addChild(container);
-        m_badge = container;
 
         this->scheduleUpdate();
         return true;
+    }
+
+    void onEnter() override {
+        CCLayer::onEnter();
+        if (!m_registered && Mod::get()->getSettingValue<bool>("show-floating-btn")) {
+            CCTouchDispatcher::get()->addTargetedDelegate(this, -500, true);
+            m_registered = true;
+        }
+    }
+
+    void onExit() override {
+        if (m_registered) {
+            CCTouchDispatcher::get()->removeDelegate(this);
+            m_registered = false;
+        }
+        CCLayer::onExit();
     }
 
     void update(float) override {
@@ -218,23 +240,25 @@ private:
         if (m_badge) {
             m_badge->setVisible(visible);
         }
-        this->setTouchEnabled(visible);
-    }
-
-    void registerWithTouchDispatcher() override {
-        CCTouchDispatcher::get()->addTargetedDelegate(this, -500, true);
+        if (visible && !m_registered && this->getParent()) {
+            CCTouchDispatcher::get()->addTargetedDelegate(this, -500, true);
+            m_registered = true;
+        } else if (!visible && m_registered) {
+            CCTouchDispatcher::get()->removeDelegate(this);
+            m_registered = false;
+        }
     }
 
     bool isTouchOnBadge(CCTouch* touch) const {
-        if (!m_badge || !m_badge->isVisible()) {
+        if (!m_badge || !m_badge->isVisible() || !m_badge->getParent()) {
             return false;
         }
         auto localPos = m_badge->getParent()->convertToNodeSpace(touch->getLocation());
         auto rect = m_badge->boundingBox();
-        rect.origin.x -= 8.f;
-        rect.origin.y -= 8.f;
-        rect.size.width += 16.f;
-        rect.size.height += 16.f;
+        rect.origin.x -= 10.f;
+        rect.origin.y -= 10.f;
+        rect.size.width += 20.f;
+        rect.size.height += 20.f;
         return rect.containsPoint(localPos);
     }
 
@@ -249,6 +273,9 @@ private:
     }
 
     void ccTouchMoved(CCTouch* touch, CCEvent*) override {
+        if (!m_badge) {
+            return;
+        }
         auto delta = touch->getLocation() - m_touchStartPos;
         if (delta.getLength() > 8.f) {
             m_dragging = true;
@@ -278,21 +305,28 @@ private:
     }
 
 public:
-    static void attachToScene() {
+    static void attachToCurrentScene() {
         auto scene = CCDirector::get()->getRunningScene();
         if (!scene) {
             return;
         }
-        if (s_instance && s_instance->getParent() == scene) {
-            return;
+
+        if (!s_instance) {
+            auto btn = new FloatingButton();
+            if (btn && btn->init()) {
+                s_instance = btn;
+                btn->autorelease();
+            } else {
+                CC_SAFE_DELETE(btn);
+                return;
+            }
         }
-        auto btn = new FloatingButton();
-        if (btn && btn->init()) {
-            btn->autorelease();
-            scene->addChild(btn);
-            s_instance = btn;
-        } else {
-            CC_SAFE_DELETE(btn);
+
+        if (s_instance->getParent() != scene) {
+            if (s_instance->getParent()) {
+                s_instance->removeFromParentAndCleanup(false);
+            }
+            scene->addChild(s_instance, 10000);
         }
     }
 };
@@ -316,7 +350,7 @@ class $modify(AqaticMenuLayer, MenuLayer) {
         if (!MenuLayer::init()) {
             return false;
         }
-        aqatic::FloatingButton::attachToScene();
+        aqatic::FloatingButton::attachToCurrentScene();
         return true;
     }
 };
@@ -332,14 +366,14 @@ class $modify(AqaticPlayLayer, PlayLayer) {
             return false;
         }
         aqatic::applySpeedhack();
-        aqatic::FloatingButton::attachToScene();
+        aqatic::FloatingButton::attachToCurrentScene();
         return true;
     }
 
     void resetLevel() {
         PlayLayer::resetLevel();
         aqatic::applySpeedhack();
-        aqatic::FloatingButton::attachToScene();
+        aqatic::FloatingButton::attachToCurrentScene();
 
         if (m_fields->m_hitboxEnabledByDeath) {
             m_fields->m_hitboxEnabledByDeath = false;
