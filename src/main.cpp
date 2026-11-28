@@ -2,7 +2,6 @@
 #include <Geode/modify/AppDelegate.hpp>
 #include <Geode/modify/PlayLayer.hpp>
 #include <Geode/ui/GeodeUI.hpp>
-#include <Geode/ui/Popup.hpp>
 #include <cmath>
 
 using namespace geode::prelude;
@@ -17,49 +16,65 @@ inline void applySpeedhack() {
     }
 }
 
-class QuickMenuPopup : public Popup<> {
+class QuickMenuPopup : public FLAlertLayer {
 private:
     CCMenuItemToggler* m_noclipToggle = nullptr;
     CCMenuItemToggler* m_hitboxToggle = nullptr;
     CCLabelBMFont* m_speedLabel = nullptr;
 
-    bool setup() override {
-        this->setTitle("Aqatic // LANGIT");
-        auto winSize = m_mainLayer->getContentSize();
-        auto mod = Mod::get();
+    bool init() override {
+        CCSize winSize = CCDirector::get()->getWinSize();
+        CCSize boxSize = {270.f, 215.f};
+
+        if (!FLAlertLayer::init(nullptr, "Aqatic // LANGIT", "OK", nullptr, boxSize.width, false, boxSize.height, 0.f)) {
+            return false;
+        }
+
+        // Убираем стандартную кнопку OK снизу, чтобы поставить свои элементы
+        if (m_buttonMenu) {
+            m_buttonMenu->removeAllChildren();
+        }
+
+        CCNode* container = m_mainLayer ? static_cast<CCNode*>(m_mainLayer) : static_cast<CCNode*>(this);
+        CCPoint center = {winSize.width * 0.5f, winSize.height * 0.5f};
+        float leftX = center.x - boxSize.width * 0.5f + 22.f;
+        float rightX = center.x + boxSize.width * 0.5f - 34.f;
+        float topY = center.y + boxSize.height * 0.5f;
 
         auto menu = CCMenu::create();
         menu->setPosition(0.f, 0.f);
-        m_mainLayer->addChild(menu);
+        container->addChild(menu);
+
+        auto mod = Mod::get();
 
         // 1. Noclip toggle
         auto noclipLabel = CCLabelBMFont::create("Noclip", "bigFont.fnt");
         noclipLabel->setScale(0.55f);
         noclipLabel->setAnchorPoint({0.f, 0.5f});
-        noclipLabel->setPosition({24.f, winSize.height - 62.f});
-        m_mainLayer->addChild(noclipLabel);
+        noclipLabel->setPosition({leftX, topY - 62.f});
+        container->addChild(noclipLabel);
 
         m_noclipToggle = CCMenuItemExt::createTogglerWithStandardSprites(0.8f, [](CCMenuItemToggler* sender) {
             bool nextState = !sender->isToggled();
             Mod::get()->setSettingValue<bool>("noclip", nextState);
         });
         m_noclipToggle->toggle(mod->getSettingValue<bool>("noclip"));
-        m_noclipToggle->setPosition({winSize.width - 36.f, winSize.height - 62.f});
+        m_noclipToggle->setPosition({rightX, topY - 62.f});
         menu->addChild(m_noclipToggle);
 
         // 2. Show Hitbox on Death toggle
         auto hitboxLabel = CCLabelBMFont::create("Hitbox on Death", "bigFont.fnt");
         hitboxLabel->setScale(0.55f);
         hitboxLabel->setAnchorPoint({0.f, 0.5f});
-        hitboxLabel->setPosition({24.f, winSize.height - 102.f});
-        m_mainLayer->addChild(hitboxLabel);
+        hitboxLabel->setPosition({leftX, topY - 102.f});
+        container->addChild(hitboxLabel);
 
         m_hitboxToggle = CCMenuItemExt::createTogglerWithStandardSprites(0.8f, [](CCMenuItemToggler* sender) {
             bool nextState = !sender->isToggled();
             Mod::get()->setSettingValue<bool>("show-hitbox-on-death", nextState);
         });
         m_hitboxToggle->toggle(mod->getSettingValue<bool>("show-hitbox-on-death"));
-        m_hitboxToggle->setPosition({winSize.width - 36.f, winSize.height - 102.f});
+        m_hitboxToggle->setPosition({rightX, topY - 102.f});
         menu->addChild(m_hitboxToggle);
 
         // 3. Speedhack controls
@@ -67,8 +82,8 @@ private:
         m_speedLabel = CCLabelBMFont::create(fmt::format("Speed: {:.2f}x", currentSpeed).c_str(), "bigFont.fnt");
         m_speedLabel->setScale(0.55f);
         m_speedLabel->setAnchorPoint({0.f, 0.5f});
-        m_speedLabel->setPosition({24.f, winSize.height - 144.f});
-        m_mainLayer->addChild(m_speedLabel);
+        m_speedLabel->setPosition({leftX, topY - 144.f});
+        container->addChild(m_speedLabel);
 
         auto minusBtn = CCMenuItemExt::createSpriteExtra(
             ButtonSprite::create("-", 24, true, "bigFont.fnt", "GJ_button_04.png", 26.f, 0.7f),
@@ -76,7 +91,7 @@ private:
                 this->setSpeed(Mod::get()->getSettingValue<float>("speedhack") - 0.1f);
             }
         );
-        minusBtn->setPosition({winSize.width - 105.f, winSize.height - 144.f});
+        minusBtn->setPosition({rightX - 70.f, topY - 144.f});
         menu->addChild(minusBtn);
 
         auto resetBtn = CCMenuItemExt::createSpriteExtra(
@@ -85,7 +100,7 @@ private:
                 this->setSpeed(1.0f);
             }
         );
-        resetBtn->setPosition({winSize.width - 70.f, winSize.height - 144.f});
+        resetBtn->setPosition({rightX - 35.f, topY - 144.f});
         menu->addChild(resetBtn);
 
         auto plusBtn = CCMenuItemExt::createSpriteExtra(
@@ -94,19 +109,30 @@ private:
                 this->setSpeed(Mod::get()->getSettingValue<float>("speedhack") + 0.1f);
             }
         );
-        plusBtn->setPosition({winSize.width - 35.f, winSize.height - 144.f});
+        plusBtn->setPosition({rightX, topY - 144.f});
         menu->addChild(plusBtn);
 
         // Кнопка полных настроек Geode
         auto settingsBtn = CCMenuItemExt::createSpriteExtra(
             ButtonSprite::create("All Settings", 110, true, "goldFont.fnt", "GJ_button_01.png", 28.f, 0.7f),
             [this](CCMenuItemSpriteExtra*) {
-                this->onClose(nullptr);
+                this->keyBackClicked();
                 openSettingsPopup(Mod::get());
             }
         );
-        settingsBtn->setPosition({winSize.width * 0.5f, 34.f});
+        settingsBtn->setPosition({center.x, center.y - boxSize.height * 0.5f + 34.f});
         menu->addChild(settingsBtn);
+
+        // Кнопка закрытия попапа
+        auto closeSpr = CCSprite::createWithSpriteFrameName("GJ_closeBtn_001.png");
+        if (closeSpr) {
+            closeSpr->setScale(0.75f);
+            auto closeBtn = CCMenuItemExt::createSpriteExtra(closeSpr, [this](CCMenuItemSpriteExtra*) {
+                this->keyBackClicked();
+            });
+            closeBtn->setPosition({center.x - boxSize.width * 0.5f + 10.f, topY - 10.f});
+            menu->addChild(closeBtn);
+        }
 
         return true;
     }
@@ -123,7 +149,7 @@ private:
 public:
     static QuickMenuPopup* create() {
         auto ret = new QuickMenuPopup();
-        if (ret && ret->initAnchored(270.f, 215.f, "GJ_square01.png")) {
+        if (ret && ret->init()) {
             ret->autorelease();
             return ret;
         }
@@ -150,7 +176,6 @@ private:
         this->setTouchEnabled(true);
         this->setZOrder(9999);
 
-        // Визуал плавающей иконки Aqatic
         auto badge = CCSprite::createWithSpriteFrameName("GJ_button_01.png");
         if (!badge) {
             badge = CCSprite::create();
@@ -179,7 +204,7 @@ private:
     }
 
     void registerWithTouchDispatcher() override {
-        CCTouchDispatcher::sharedDispatcher()->addTargetedDelegate(this, -500, true);
+        CCTouchDispatcher::get()->addTargetedDelegate(this, -500, true);
     }
 
     bool isTouchOnIcon(CCTouch* touch) const {
@@ -286,13 +311,9 @@ class $modify(AqaticPlayLayer, PlayLayer) {
         aqatic::applySpeedhack();
         aqatic::FloatingButton::attachToScene();
 
-        // Возвращаем состояние хитбоксов при рестарте попытки
         if (m_fields->m_hitboxEnabledByDeath) {
             m_fields->m_hitboxEnabledByDeath = false;
             this->m_isDebugDrawEnabled = m_fields->m_prevDebugDrawState;
-            if (this->m_debugDraw) {
-                this->m_debugDraw->setVisible(m_fields->m_prevDebugDrawState);
-            }
         }
     }
 
@@ -305,9 +326,6 @@ class $modify(AqaticPlayLayer, PlayLayer) {
             m_fields->m_hitboxEnabledByDeath = true;
             m_fields->m_prevDebugDrawState = this->m_isDebugDrawEnabled;
             this->m_isDebugDrawEnabled = true;
-            if (this->m_debugDraw) {
-                this->m_debugDraw->setVisible(true);
-            }
         }
 
         PlayLayer::destroyPlayer(player, object);
