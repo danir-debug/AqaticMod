@@ -183,7 +183,7 @@ private:
     CCPoint m_nodeStartPos = {0.f, 0.f};
     bool m_dragging = false;
     bool m_registered = false;
-    inline static Ref<FloatingButton> s_instance = nullptr;
+    static Ref<FloatingButton> s_instance;
 
     bool init() override {
         if (!CCLayer::init()) {
@@ -330,6 +330,8 @@ public:
         }
     }
 };
+
+inline Ref<FloatingButton> FloatingButton::s_instance = nullptr;
 
 } // namespace aqatic
 
